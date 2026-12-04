@@ -40,3 +40,7 @@ To use your own measures, edit `MEASURES`, `OTHER` and the `pairs` list in step 
 These are area measures, not participant characteristics: a participant linked to 15% poverty lives in an area where 15% of residents are in poverty.
 Use them as neighborhood context, and the participant's own survey answers for individual income or education.
 
+
+## License
+
+MIT, see [LICENSE](LICENSE).
