@@ -1,0 +1,8 @@
+# Data never goes in this repo: area tables, participant-level output, documents
+*.csv
+*.pdf
+*.docx
+zip3/
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
