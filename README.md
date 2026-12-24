@@ -1,4 +1,4 @@
-# Link ZIP3 area-level SDOH measures to All of Us participants
+# Link area-level SDOH measures to All of Us participants, by ZIP3 and Hex3
 
 `aou_zip3_merge.py` attaches neighborhood socioeconomic measures to All of Us participants through their 3-digit ZIP code, matching each participant to the ACS 5-year period of the year their ZIP code was recorded.
 It then prints aggregate QC: coverage, per-measure summaries with a margin-of-error check, urban/rural mix, and agreement with All of Us's own `zip3_ses_map`.
@@ -40,6 +40,47 @@ To use your own measures, edit `MEASURES`, `OTHER` and the `pairs` list in step 
 These are area measures, not participant characteristics: a participant linked to 15% poverty lives in an area where 15% of residents are in poverty.
 Use them as neighborhood context, and the participant's own survey answers for individual income or education.
 
+## Hex3 linkage and comparison with ZIP3
+
+Hex3 is a grid of equal-size hexagons (H3 resolution 3, about 12,300 km² each).
+All of Us v9 links participants to it through [CHEL](https://github.com/cladteam/CHEL), an off-cycle Controlled Tier dataset named `C_v9_R2_clad_chel_hex_offcycle`.
+Two scripts repeat the linkage with Hex3 and compare it with ZIP3 on the same people:
+
+| Script | What it does |
+|---|---|
+| `aou_hex3_check.py` | Checks the CHEL tables and columns, then counts linked and masked participants, address rows per person and start years. Saves nothing. |
+| `aou_hex3_zip3_compare.py` | Gives each person one Hex3 cell, then compares coverage, resolution and agreement with ZIP3. |
+
+### How to run
+
+1. Run `aou_zip3_merge.py` first: the comparison reads its `participant_zip3_sdoh.csv` and the same `zip3/` folder.
+2. In each Hex3 script, replace `<cdr-project>` in the `CDR` line with your CDR project.
+3. Run `aou_hex3_check.py`, then `aou_hex3_zip3_compare.py`, from the folder that holds those files.
+
+The CHEL tables are small, and each query is capped at 1 GB billed (under $0.01).
+
+### How the comparison works
+
+- **One cell per person:** the latest Hex3 address started by the year of the ZIP code, or the earliest later one.
+- **Resolution:** the effective number of areas, meaning how many equal-size areas would spread the same people out as much.
+  Higher means finer detail.
+- **Agreement:** Pearson and Spearman correlation, the share of people in the same fifth, and how much of one method's variation is left after averaging it within the other method's areas.
+- **Two versions:** both sources on ACS 2018-2022 (CHEL 2024 with the 2022 ZIP3 file), and each person matched by the year of their ZIP code.
+
+### Things to know about the CHEL tables
+
+- The participant ID column is `research_id`, which matches `person_id` in the CDR; the v9 data dictionary calls it `person_id`.
+- `-999` means missing.
+- CHEL percentages are averaged by land area, not by population, so city cells lean toward their less dense parts.
+  The comparison rebuilds race and ethnicity percentages from CHEL's population counts instead.
+- Poverty (below 200% vs 100% of the poverty line), limited English (people vs households) and the vulnerability rank are defined differently in CHEL and in the ZIP3 table.
+  The `same definition` column marks them.
+- The data dictionary labels both CHEL releases as ACS 2018-2022, but the population totals of CHEL 2022 match ACS 2015-2019.
+
+### Outputs
+
+- `participant_hex3.csv`: one row per participant. It stays in the Workbench; never download or share it.
+- `hex3_zip3_agreement.csv`: aggregate agreement statistics.
 
 ## License
 
